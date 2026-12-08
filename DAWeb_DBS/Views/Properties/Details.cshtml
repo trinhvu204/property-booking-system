@@ -1,0 +1,89 @@
+﻿@model DAWeb_DBS.Models.Property
+
+@{
+    ViewData["Title"] = "Chi tiết Bất Động Sản";
+}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<div class="container mt-5 mb-5">
+    <div class="card shadow-lg rounded-4 overflow-hidden">
+        <div class="row g-0">
+            <div class="col-lg-5 col-md-6">
+                <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/default-property.jpg" : Model.ImageUrl)"
+                     class="img-fluid w-100 h-100" style="object-fit: cover;" alt="@Model.Name" />
+            </div>
+            <div class="col-lg-7 col-md-6">
+                <div class="card-body">
+                    <h3 class="card-title text-primary fw-bold">@Model.Name</h3>
+                    <p class="card-text text-muted mb-2">@Model.Title</p>
+
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item">
+                            <strong>Giá:</strong>
+                            <span class="text-danger fw-bold">@Model.Price?.ToString("N0") VNĐ</span>
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Địa chỉ:</strong>
+                            <i class="fas fa-map-marker-alt text-secondary"></i> @Model.Address
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Danh mục:</strong>
+                            <span class="badge bg-info text-dark">@Model.Category?.Name</span>
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Trạng thái:</strong> @Model.StatusName
+                        </li>
+                    </ul>
+
+                    <p class="card-text"><strong>Mô tả:</strong></p>
+                    <p class="text-justify">@Model.Description</p>
+
+                    <p class="card-text small text-muted">
+                        <strong>Ngày đăng:</strong> @Model.PostedDate.ToString("dd/MM/yyyy") <br />
+                        <strong>Cập nhật:</strong> @(Model.UpdatedDate?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật")
+                    </p>
+
+                    <div class="mt-3 d-flex flex-wrap gap-2">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary rounded-pill">
+                            <i class="fas fa-edit"></i> Sửa
+                        </a>
+                        <a asp-action="Index" class="btn btn-secondary rounded-pill">
+                            <i class="fas fa-arrow-left"></i> Quay lại danh sách
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Latitude.HasValue && Model.Longitude.HasValue)
+        {
+            <div class="card-footer bg-white">
+                <h5 class="text-primary mb-3"><i class="fas fa-map-marked-alt me-2"></i>Vị trí trên bản đồ</h5>
+                <div id="map" style="height: 400px; border-radius: 0.5rem;"></div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const lat = @Model.Latitude ?? 0;
+        const lon = @Model.Longitude ?? 0;
+        const address = "@Model.Address";
+
+        if (lat && lon) {
+            const map = L.map('map').setView([lat, lon], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            L.marker([lat, lon]).addTo(map)
+                .bindPopup(address)
+                .openPopup();
+        }
+    </script>
+}

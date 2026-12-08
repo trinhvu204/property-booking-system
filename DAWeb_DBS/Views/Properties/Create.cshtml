@@ -1,0 +1,189 @@
+﻿@model DAWeb_DBS.Models.Property
+
+@{
+    ViewData["Title"] = "Đăng Bất Động Sản Mới";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet" />
+    <style>
+        #map {
+            height: 400px;
+            border-radius: 0.5rem;
+        }
+
+        .card-header {
+            background-color: #0d6efd;
+            color: #fff;
+        }
+
+        .form-section-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <h1 class="text-primary mb-4 text-center"><i class="fas fa-building me-2"></i> Đăng Bất Động Sản Mới</h1>
+        <form asp-action="Create" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm">
+                        <div class="card-header"><i class="fas fa-info-circle me-2"></i> Thông Tin Cơ Bản</div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label asp-for="Name" class="form-label">Tên Bất Động Sản</label>
+                                <input asp-for="Name" class="form-control" placeholder="Ví dụ: Căn hộ cao cấp View Biển" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Title" class="form-label">Tiêu Đề Bài Đăng</label>
+                                <input asp-for="Title" class="form-control" placeholder="Ví dụ: Bán căn hộ 2PN tại trung tâm Q1" />
+                                <span asp-validation-for="Title" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Description" class="form-label">Mô Tả Chi Tiết</label>
+                                <textarea asp-for="Description" class="form-control" rows="5" placeholder="Mô tả các tiện ích, đặc điểm nổi bật..."></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Address" class="form-label">Địa Chỉ</label>
+                                <input asp-for="Address" class="form-control" id="addressInput" placeholder="Ví dụ: 123 Đường ABC, Phường X, Quận Y, TP.HCM" />
+                                <span asp-validation-for="Address" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header"><i class="fas fa-list-alt me-2"></i> Chi Tiết & Phân Loại</div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="Price" class="form-label">Giá (VNĐ)</label>
+                                    <input asp-for="Price" type="number" step="1000000" class="form-control" placeholder="Ví dụ: 2500000000" />
+                                    <span asp-validation-for="Price" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="StatusName" class="form-label">Trạng Thái</label>
+                                    <input asp-for="StatusName" class="form-control" placeholder="Ví dụ: Còn trống, Đã bán, Đang cho thuê" />
+                                    <span asp-validation-for="StatusName" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="CategoryId" class="form-label">Chọn Danh Mục</label>
+                                <select asp-for="CategoryId" class="form-select" asp-items="@(new SelectList(ViewBag.Categories, "Id", "Name"))">
+                                    <option value="">-- Chọn Danh mục --</option>
+                                </select>
+                                <span asp-validation-for="CategoryId" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm">
+                        <div class="card-header"><i class="fas fa-images me-2"></i> Ảnh Bất Động Sản</div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Tải lên ảnh</label>
+                                <input type="file" name="imageFiles" id="imageUpload" class="form-control" multiple accept="image/*" />
+                                <small class="text-muted">Chọn nhiều file ảnh (JPG, PNG) có kích thước phù hợp.</small>
+                            </div>
+                            <div id="imagePreviewContainer" class="d-flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <input asp-for="Latitude" type="hidden" id="Latitude" />
+            <input asp-for="Longitude" type="hidden" id="Longitude" />
+            <div class="mt-4">
+                <label class="form-label form-section-title"><i class="fas fa-map-marked-alt me-2"></i> Vị Trí Trên Bản Đồ</label>
+                <div id="map"></div>
+            </div>
+
+            <div class="d-flex justify-content-center gap-3 mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-cloud-upload-alt me-2"></i> Đăng Bất Động Sản
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-arrow-left me-2"></i> Quay lại danh sách
+                </a>
+            </div>
+        </form>
+    </div>
+
+    @section Scripts {
+        @await Html.PartialAsync("_ValidationScriptsPartial")
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script>
+            let map, marker, debounceTimer;
+            function updateMap() {
+                const address = document.getElementById("addressInput").value;
+                if (!address) return;
+                fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.length > 0) {
+                            const lat = parseFloat(data[0].lat);
+                            const lon = parseFloat(data[0].lon);
+                            document.getElementById("Latitude").value = lat;
+                            document.getElementById("Longitude").value = lon;
+                            if (!map) {
+                                map = L.map('map').setView([lat, lon], 15);
+                                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                                    maxZoom: 19,
+                                    attribution: '© OpenStreetMap'
+                                }).addTo(map);
+                            } else {
+                                map.setView([lat, lon], 15);
+                            }
+                            if (marker) {
+                                marker.setLatLng([lat, lon]);
+                            } else {
+                                marker = L.marker([lat, lon]).addTo(map);
+                            }
+                            marker.bindPopup(address).openPopup();
+                        }
+                    });
+            }
+
+            document.getElementById("addressInput").addEventListener("input", function () {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(updateMap, 500);
+            });
+
+            document.getElementById('imageUpload').addEventListener('change', function () {
+                const previewContainer = document.getElementById('imagePreviewContainer');
+                previewContainer.innerHTML = '';
+                Array.from(this.files).forEach(file => {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function (e) {
+                            const div = document.createElement('div');
+                            div.style.width = '100px';
+                            div.style.height = '100px';
+                            div.style.border = '1px solid #ccc';
+                            div.style.borderRadius = '0.5rem';
+                            div.style.overflow = 'hidden';
+                            div.innerHTML = `<img src="${e.target.result}" style="width:100%; height:100%; object-fit:cover;" />`;
+                            previewContainer.appendChild(div);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            });
+        </script>
+    }
+</body>
+</html>

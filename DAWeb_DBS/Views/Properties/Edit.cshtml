@@ -1,0 +1,168 @@
+﻿@model DAWeb_DBS.Models.Property
+
+@{
+    ViewData["Title"] = "Chỉnh sửa Bất Động Sản";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<style>
+    body {
+        background: #f4f6f9;
+    }
+
+    .form-container {
+        background: #fff;
+        padding: 2.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        margin: 3rem auto;
+    }
+
+    h2 {
+        font-weight: 700;
+        color: #66b3ff;
+        text-align: center;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: #66b3ff;
+            border-radius: 2px;
+        }
+
+    .btn-primary {
+        background: linear-gradient(45deg, #66b3ff, #3399ff);
+        border: none;
+    }
+
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #3399ff, #1e90ff);
+            box-shadow: 0 0 10px rgba(102,179,255,0.4);
+        }
+
+    .btn-secondary {
+        background: #6c757d;
+        border: none;
+    }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+    .img-thumbnail {
+        max-height: 250px;
+        border-radius: 0.5rem;
+        object-fit: cover;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #343a40;
+    }
+</style>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+            <h2>Chỉnh sửa Bất Động Sản</h2>
+            <form asp-action="Edit" enctype="multipart/form-data" class="form-container">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label">Tên</label>
+                        <input asp-for="Name" class="form-control" placeholder="Nhập tên..." />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Title" class="form-label">Tiêu đề</label>
+                        <input asp-for="Title" class="form-control" placeholder="Nhập tiêu đề..." />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label">Mô tả</label>
+                        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Nhập mô tả..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Address" class="form-label">Địa chỉ</label>
+                        <input asp-for="Address" class="form-control" placeholder="Nhập địa chỉ..." />
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Price" class="form-label">Giá</label>
+                        <input asp-for="Price" class="form-control" placeholder="Nhập giá..." />
+                        <span asp-validation-for="Price" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="StatusName" class="form-label">Trạng thái</label>
+                        <input asp-for="StatusName" class="form-control" placeholder="Nhập trạng thái..." />
+                        <span asp-validation-for="StatusName" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PostedDate" class="form-label">Ngày đăng</label>
+                        <input asp-for="PostedDate" class="form-control" type="date" />
+                        <span asp-validation-for="PostedDate" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="UpdatedDate" class="form-label">Ngày cập nhật</label>
+                        <input asp-for="UpdatedDate" class="form-control" type="date" />
+                        <span asp-validation-for="UpdatedDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Ảnh hiện tại</label><br />
+                        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                        {
+                            <img src="@Model.ImageUrl" alt="Ảnh hiện tại" class="img-thumbnail w-100" />
+                        }
+                        else
+                        {
+                            <span class="text-muted">Chưa có ảnh</span>
+                        }
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ImageUrl" class="form-label">Link ảnh (tuỳ chọn)</label>
+                        <input asp-for="ImageUrl" class="form-control" placeholder="Nhập link ảnh..." />
+                        <span asp-validation-for="ImageUrl" class="text-danger"></span>
+
+                        <label class="form-label mt-3">Tải ảnh mới (nếu muốn thay đổi)</label>
+                        <input type="file" name="ImageFile" class="form-control" />
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Danh mục</label>
+                        <select asp-for="CategoryId" class="form-select" asp-items="@(new SelectList(ViewBag.Categories, "Id", "Name"))">
+                            <option value="">-- Chọn Danh mục --</option>
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                    <a asp-action="Index" class="btn btn-secondary rounded-pill px-4">Quay lại</a>
+                    <input type="submit" value="Lưu thay đổi" class="btn btn-primary rounded-pill px-4" />
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

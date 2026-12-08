@@ -1,0 +1,17 @@
+# Thư mục build
+bin/
+obj/
+
+# Visual Studio folder
+.vs/
+
+# Tập tin cấu hình cá nhân
+*.user
+*.suo
+*.pdb
+*.cache
+*.db
+
+# Các file khác
+*.log
+*.json

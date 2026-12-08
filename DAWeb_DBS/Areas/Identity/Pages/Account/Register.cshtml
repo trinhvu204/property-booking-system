@@ -1,0 +1,90 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow rounded-4">
+                <div class="card-body p-4">
+                    <h2 class="text-center text-primary mb-4">@ViewData["Title"]</h2>
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success" role="alert">
+                            @TempData["SuccessMessage"]
+                        </div>
+                    }
+
+                    <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" aria-label="Email" />
+                            <label asp-for="Input.Email">Email</label>
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" placeholder="Mật khẩu" aria-label="Mật khẩu" />
+                            <label asp-for="Input.Password">Mật khẩu</label>
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Xác nhận mật khẩu" aria-label="Xác nhận mật khẩu" />
+                            <label asp-for="Input.ConfirmPassword">Xác nhận mật khẩu</label>
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                        </div>
+
+                        <button id="registerSubmit" type="submit" class="btn btn-primary w-100 mb-3">Đăng ký</button>
+                    </form>
+
+                    <div class="text-center mb-2">
+                        <span class="text-muted">Hoặc đăng ký bằng</span>
+                    </div>
+
+                    @if ((Model.ExternalLogins?.Count ?? 0) == 0)
+                    {
+                        <div class="alert alert-warning">
+                            Không có dịch vụ đăng ký ngoài nào được cấu hình.
+                        </div>
+                    }
+                    else
+                    {
+                        <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                            @foreach (var provider in Model.ExternalLogins!)
+                            {
+                                var icon = provider.Name switch
+                                {
+                                    var n when n.Contains("Google") => "bi bi-google",
+                                    var n when n.Contains("Facebook") => "bi bi-facebook",
+                                    var n when n.Contains("Microsoft") => "bi bi-microsoft",
+                                    _ => "bi bi-box-arrow-in-right"
+                                };
+
+                                var btnClass = provider.Name switch
+                                {
+                                    var n when n.Contains("Google") => "btn-outline-danger",
+                                    var n when n.Contains("Facebook") => "btn-outline-primary",
+                                    var n when n.Contains("Microsoft") => "btn-outline-secondary",
+                                    _ => "btn-outline-dark"
+                                };
+
+                                <button type="submit" class="btn @btnClass w-100 mb-2 d-flex align-items-center justify-content-center" name="provider" value="@provider.Name">
+                                    <i class="@icon me-2"></i> Đăng ký bằng @provider.DisplayName
+                                </button>
+                            }
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

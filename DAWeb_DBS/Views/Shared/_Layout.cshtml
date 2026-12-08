@@ -1,0 +1,309 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - DAWeb_DBS</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/DAWeb_DBS.styles.css" asp-append-version="true" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoCcTzQ0tDzFtmGdeWzE2u/gF/q0sf9GEz+c0yw="
+          crossorigin="" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-sA+4lTgM56guN2bJ3oM7PbP1Hb/MnWQVd+9QqZ5n9NY=" crossorigin="" />
+    <style>
+        :root {
+            --primary-color: #004080;
+            --primary-color-dark: #002050;
+            --background-color: #e6f0fa;
+            --text-color: #004080;
+            --text-color-light: #002050;
+            --white: #fff;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--white);
+            color: var(--text-color);
+            margin: 0;
+        }
+
+        .custom-navbar {
+            background-color: var(--background-color);
+            padding: 12px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 0 0 12px 12px;
+        }
+
+            .custom-navbar .navbar-brand {
+                color: var(--primary-color) !important;
+                font-size: 26px;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+                .custom-navbar .navbar-brand img {
+                    width: 48px;
+                    height: 48px;
+                    border-radius: 8px;
+                    object-fit: cover;
+                }
+
+            .custom-navbar .nav-link {
+                color: var(--primary-color) !important;
+                margin: 0 16px;
+                font-size: 17px;
+                padding: 8px 12px;
+                font-weight: 500;
+                transition: 0.3s;
+                border-radius: 6px;
+            }
+
+                .custom-navbar .nav-link:hover {
+                    background-color: var(--primary-color);
+                    color: var(--white) !important;
+                }
+
+            .custom-navbar .contact-btn {
+                background-color: var(--primary-color);
+                color: var(--white) !important;
+                border-radius: 6px;
+                padding: 8px 20px;
+                font-weight: 600;
+                margin-left: 20px;
+                transition: 0.3s;
+            }
+
+                .custom-navbar .contact-btn:hover {
+                    background-color: var(--primary-color-dark);
+                }
+
+        .navbar-nav {
+            flex-direction: row;
+            align-items: center;
+        }
+
+        main.container {
+            padding-top: 30px;
+            padding-bottom: 40px;
+            min-height: 70vh;
+        }
+
+        footer {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 30px 0;
+        }
+
+            footer h5 {
+                font-weight: 700;
+                font-size: 18px;
+            }
+
+            footer p, footer li, footer a {
+                font-size: 15px;
+                color: #dbe9ff;
+            }
+
+                footer a:hover {
+                    color: var(--white);
+                    text-decoration: underline;
+                }
+
+        .chat-buttons-container {
+            position: fixed;
+            bottom: 20px;
+            right: 15px;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-btn {
+            background-color: var(--white);
+            border: 2px solid var(--primary-color);
+            width: 90px;
+            height: 90px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            text-decoration: none;
+            color: var(--primary-color);
+            font-size: 0.75rem;
+            transition: 0.3s;
+        }
+
+            .chat-btn i {
+                font-size: 1.8rem;
+                margin-bottom: 5px;
+            }
+
+            .chat-btn:hover {
+                background-color: var(--primary-color);
+                color: var(--white);
+                transform: translateY(-3px);
+            }
+
+        hr.bg-light {
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .social-links a {
+            color: #dbe9ff;
+            transition: 0.3s;
+        }
+
+            .social-links a:hover {
+                color: var(--white);
+            }
+
+        .d-flex.gap-2 i {
+            transition: 0.3s;
+        }
+
+            .d-flex.gap-2 i:hover {
+                transform: scale(1.2);
+            }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light border-bottom box-shadow custom-navbar">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Properties" asp-action="Index">
+                    <img src="~/Images/logo.jpg" alt="Logo"> Bất Động Sản VN
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Properties" asp-action="Index">Trang chủ</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Properties" asp-action="Create">Đăng tin</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Categories" asp-action="Index">Danh mục</a>
+                        </li>
+                        
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Users" asp-action="Index">Quản lý</a>
+                        </li>
+                        
+                    </ul>
+
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="pb-3">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <!-- Chat Buttons -->
+    <div class="chat-buttons-container">
+        <a href="tel:+84123456789" class="chat-btn">
+            <i class="fas fa-phone text-danger"></i>
+            <span>Hotline</span>
+            <small>(9h - 20h)</small>
+        </a>
+        <a href="#" class="chat-btn">
+            <i class="fab fa-facebook-messenger text-info"></i>
+            <span>Messenger</span>
+            <small>(9h - 20h)</small>
+        </a>
+        <a href="#" class="chat-btn">
+            <i class="fab fa-zalo text-primary"></i>
+            <span>Zalo</span>
+            <small>(9h - 20h)</small>
+        </a>
+    </div>
+
+
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <h5>Bất động sản</h5>
+                    <p>Giải pháp toàn diện cho mua bán và cho thuê bất động sản tại Việt Nam.</p>
+                    <p><i class="fas fa-map-marker-alt me-2"></i>Trụ sở: Thủ Đức</p>
+                    <p><i class="fas fa-phone me-2"></i>1900 123 456</p>
+                    <p><i class="fas fa-envelope me-2"></i>support@realestatepro.vn</p>
+                    <div class="social-links">
+                        <a href="#" class="text-white me-2"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-white me-2"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="text-white me-2"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <h5>VỀ CHÚNG TÔI</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white-50">Giới thiệu</a></li>
+                        <li><a href="#" class="text-white-50">Liên hệ</a></li>
+                        <li><a href="#" class="text-white-50">Tin tức</a></li>
+                      
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>DỊCH VỤ</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white-50">Mua bán nhà đất</a></li>
+                        <li><a href="#" class="text-white-50">Cho thuê nhà</a></li>
+                        <li><a href="#" class="text-white-50">Tư vấn pháp lý</a></li>
+                       
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>HỖ TRỢ KHÁCH HÀNG</h5>
+                    <p><i class="fas fa-headset me-2"></i>Hotline: 1900 123 456</p>
+                    <p>Thời gian làm việc: 8h - 20h (T2 - CN)</p>
+                    <h5>THANH TOÁN</h5>
+                    <div class="d-flex gap-2 mb-2">
+                        <i class="fab fa-cc-visa fa-2x text-primary"></i>
+                        <i class="fab fa-cc-mastercard fa-2x text-warning"></i>
+                        <i class="fab fa-cc-paypal fa-2x text-info"></i>
+                    </div>
+                </div>
+            </div>
+            <hr class="bg-light" />
+            <div class="text-center">
+                <p class="mb-0">&copy; Bất động sản - <a href="#" class="text-white-50">Chính sách bảo mật</a> | <a href="#" class="text-white-50">Điều khoản</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nEFh3Z5uP2F1B4t9g5M/h7p7Zt2E+bN/Q+xG0z0xQ="
+            crossorigin=""></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-v2kPdCh6RGM3j07aXq4eGc4KKZ8BcU1T9gDnFHqP6Mo=" crossorigin="">
+    </script>
+
+</body>
+</html>

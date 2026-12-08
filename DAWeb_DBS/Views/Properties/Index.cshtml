@@ -1,0 +1,368 @@
+﻿@model IEnumerable<DAWeb_DBS.Models.Property>
+
+@{
+    ViewData["Title"] = "Danh sách bất động sản";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-bg: #f8f9fa;
+            --card-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            padding: 2rem 0;
+            min-height: 100vh;
+        }
+
+        .content-card {
+            background-color: rgba(255, 255, 255, 0.97);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .custom-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .custom-header h1 {
+            color: var(--primary-color);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .custom-header h1:after {
+            content: '';
+            position: absolute;
+            width: 50%;
+            height: 3px;
+            background: var(--secondary-color);
+            bottom: -10px;
+            left: 25%;
+        }
+
+        .search-container {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-form .form-group {
+            margin-bottom: 0;
+            flex: 1 1 200px;
+        }
+
+        .search-form .form-control,
+        .search-form .form-select {
+            border-radius: 25px;
+            padding: 0.75rem 1.25rem;
+            border: 1px solid #ced4da;
+            transition: all 0.3s;
+        }
+
+        .search-form .form-control:focus,
+        .search-form .form-select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
+        }
+
+        .search-form .btn {
+            border-radius: 25px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .search-form .btn-primary {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+
+        .search-form .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .search-form .btn-success {
+            background-color: #27ae60;
+            border-color: #27ae60;
+        }
+
+        .search-form .btn-success:hover {
+            background-color: #219653;
+            border-color: #219653;
+            transform: translateY(-2px);
+        }
+
+        .property-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .property-card {
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .property-card .badge-status {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            z-index: 1;
+        }
+
+        .property-card .card-img-top {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .property-card:hover .card-img-top {
+            transform: scale(1.05);
+        }
+
+        .property-card .card-body {
+            padding: 1.25rem;
+        }
+
+        .property-card .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            height: 2.5em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .property-card .card-text {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .property-card .price {
+            font-weight: 700;
+            color: var(--accent-color);
+            font-size: 1.1rem;
+            margin: 0.5rem 0;
+        }
+
+        .property-card .address {
+            color: #34495e;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .property-card .address i {
+            margin-right: 5px;
+            color: var(--secondary-color);
+        }
+
+        .property-card .action-links {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #ecf0f1;
+            padding-top: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        .property-card .action-links a {
+            color: #7f8c8d;
+            font-size: 0.85rem;
+            transition: color 0.2s;
+        }
+
+        .property-card .action-links a:hover {
+            color: var(--secondary-color);
+            text-decoration: none;
+        }
+
+        .property-card .action-links a i {
+            margin-right: 3px;
+        }
+
+        .no-properties {
+            text-align: center;
+            padding: 2rem;
+            color: #7f8c8d;
+            grid-column: 1 / -1;
+        }
+
+       
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="container">
+            <div class="content-card">
+                <div class="custom-header">
+                    <h1>Danh sách bất động sản</h1>
+                </div>
+
+                <div class="search-container">
+                    <form asp-action="Index" method="get" class="search-form">
+                        <div class="form-group">
+                            <input type="text" name="searchString" class="form-control" placeholder="Tìm kiếm theo tên..." value="@ViewData["CurrentFilter"]">
+                        </div>
+                        <div class="form-group">
+                            <select name="categoryId" class="form-select">
+                                <option value="">Tất cả danh mục</option>
+                                @if (ViewBag.Categories != null)
+                                {
+                                    @foreach (var category in ViewBag.Categories)
+                                    {
+                                        <option value="@category.Id" selected="@(ViewData["CurrentCategory"]?.ToString() == category.Id.ToString())">@category.Name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Tìm kiếm
+                        </button>
+                        <a asp-action="Create" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Thêm mới
+                        </a>
+                    </form>
+                </div>
+
+                @if (!Model.Any())
+                {
+                    <div class="no-properties">
+                        <i class="fas fa-home fa-3x mb-3" style="color: #bdc3c7;"></i>
+                        <h4>Không có bất động sản nào được tìm thấy</h4>
+                        <p>Hãy thử thay đổi tiêu chí tìm kiếm hoặc thêm bất động sản mới</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="property-grid">
+                        @foreach (var item in Model)
+                        {
+                            <div class="property-card">
+                                @if (!string.IsNullOrEmpty(item.StatusName))
+                                {
+                                    <span class="badge-status">@item.StatusName</span>
+                                }
+                                <img src="@(item.ImageUrl ?? "/Images/default-property.jpg")"
+                                     alt="@item.Name"
+                                     class="card-img-top"
+                                     onerror="this.onerror=null;this.src='/Images/default-property.jpg';" />
+
+                                <div class="card-body">
+                                    <h5 class="card-title">@item.Name</h5>
+                                    <p class="price">@item.Price?.ToString("N0") VNĐ</p>
+                                    <p class="card-text">@item.Title</p>
+                                    <div class="address">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span>@(item.Address?.Length > 50 ? item.Address.Substring(0, 50) + "..." : item.Address)</span>
+                                    </div>
+
+
+                                    <div class="action-links">
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm rounded-pill text-white" style="background-color: #5dade2;">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </a>
+                                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm rounded-pill text-primary border border-primary bg-white">
+                                                <i class="fas fa-info-circle"></i> Chi tiết
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm rounded-pill text-white" style="background-color: #5dade2;">
+                                                <i class="fas fa-trash-alt"></i> Xóa
+                                            </a>
+
+                                            @if (User.IsInRole("Admin"))
+                                            {
+                                                if (!item.IsApproved)
+                                                {
+                                                    <a asp-action="Approve" asp-route-id="@item.Id" class="btn btn-sm rounded-pill text-white" style="background-color: #5dade2;">
+                                                        <i class="fas fa-check"></i> Duyệt
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <a asp-action="Unapprove" asp-route-id="@item.Id" class="btn btn-sm rounded-pill text-primary border border-primary bg-white">
+                                                        <i class="fas fa-times"></i> Hủy duyệt
+                                                    </a>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+
+
+                                    </div>
+
+                                </div>
+                         
+                        }
+                    </div>
+                }
+
+               
+            </div
+            
+            >
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
